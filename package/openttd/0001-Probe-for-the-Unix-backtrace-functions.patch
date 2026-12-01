@@ -1,0 +1,48 @@
+Subject: [PATCH] Probe for the Unix backtrace functions
+
+Some uClibc toolchains define __GLIBC__ without providing execinfo.h.
+Compile and link a call to both functions used by the crash reporter
+before enabling stack traces.
+
+Upstream: Pending
+---
+diff --git a/src/os/unix/CMakeLists.txt b/src/os/unix/CMakeLists.txt
+--- a/src/os/unix/CMakeLists.txt
++++ b/src/os/unix/CMakeLists.txt
+@@ -17,5 +17,16 @@
+ )
+
+ if(UNIX AND NOT APPLE)
++    include(CheckCXXSourceCompiles)
++    check_cxx_source_compiles("
++        #include <execinfo.h>
++        int main() {
++            void *trace[1];
++            return backtrace_symbols(trace, backtrace(trace, 1)) == nullptr;
++        }" HAVE_EXECINFO)
++    if(HAVE_EXECINFO)
++        target_compile_definitions(openttd_lib PRIVATE HAVE_EXECINFO)
++    endif()
++
+     target_sources(openttd PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/unix_main.cpp)
+ endif()
+diff --git a/src/os/unix/crashlog_unix.cpp b/src/os/unix/crashlog_unix.cpp
+--- a/src/os/unix/crashlog_unix.cpp
++++ b/src/os/unix/crashlog_unix.cpp
+@@ -18,8 +18,7 @@
+ #include <signal.h>
+ #include <sys/utsname.h>
+
+-#if defined(__GLIBC__)
+-/* Execinfo (and thus making stacktraces) is a GNU extension */
++#ifdef HAVE_EXECINFO
+ #	include <execinfo.h>
+ #endif
+
+@@ -56,5 +55,5 @@ class CrashLogUnix : public CrashLog {
+ 	void SurveyStacktrace([[maybe_unused]] nlohmann::json &survey) const override
+ 	{
+-#if defined(__GLIBC__)
++#ifdef HAVE_EXECINFO
+ 		void *trace[64];
+ 		int trace_size = backtrace(trace, lengthof(trace));

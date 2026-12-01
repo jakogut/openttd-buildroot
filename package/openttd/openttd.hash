@@ -1,0 +1,14 @@
+# From https://cdn.openttd.org/openttd-releases/15.3/manifest.yaml
+sha256  5ea21eea7d59c78a42071924ac18c6bc0116088f2e96b14cfee9369175973be7  openttd-15.3-source.tar.xz
+# Locally calculated
+sha256  50ac792e113700dd23ecb25ed6f341eb383bed36cb8fd87aa164f4e44f2760b3  COPYING.md
+sha256  1d3ef552927e7e52239eab89c2b213fffd3c006f008bacfd13187018a534dd86  README.md
+sha256  1d1c8780bb07f48d153b4767f70660edd8a8d59b30eaab557f0fa8224777ef8a  src/3rdparty/squirrel/COPYRIGHT
+sha256  103f2102abd0760489c082a0ad1c99cb4d3be505fb945e91359776c072a16cf8  src/3rdparty/md5/md5.h
+sha256  07580f2a3b35709ce703d523f447b242f6dfec7582a8c0df102c7fa2849375f8  src/3rdparty/fmt/LICENSE.rst
+sha256  62176251affdda17bece4ddd44271d68019e2448ca721d2c1af4c650f29c9898  src/3rdparty/nlohmann/LICENSE.MIT
+sha256  54e18ce1eaaab68538bc562f017d1c91b6d6a4f80fd1394bf18a46e3122e27e3  src/3rdparty/openttd_social_integration_api/LICENSE
+sha256  5f8360e4c06ddcc584bdb4b210c6af824c4bb301e6a9a521869b6d90795ca4b3  src/3rdparty/monocypher/LICENCE.md
+sha256  8b1618a7293305e27fa35a3a945f7c678aed157598fc4924d71e74bd6b673e5a  media/baseset/OFL.txt
+sha256  f7830d126f59d83842565d3dddedc79db4ca978ed52aee0ebcc040ea76a85519  src/3rdparty/icu/LICENSE
+sha256  7b1e01aaa7ad8f6fc34b5c7bdf79ebf5189bb09e2c4d2e79fc5d350623d11e83  src/3rdparty/opengl/khrplatform.h

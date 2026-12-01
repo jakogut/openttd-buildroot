@@ -1,2 +1,24 @@
 config BR2_PACKAGE_OPENGFX
 	bool
+
+config BR2_PACKAGE_OPENTTD
+	bool "OpenTTD"
+	depends on BR2_INSTALL_LIBSTDCPP
+	depends on BR2_USE_WCHAR
+	depends on BR2_HOST_GCC_AT_LEAST_11 # C++20 in the native generators
+	depends on BR2_TOOLCHAIN_GCC_AT_LEAST_11 # C++20
+	depends on BR2_TOOLCHAIN_HAS_THREADS
+	depends on BR2_USE_MMU # fork()
+	depends on !BR2_STATIC_LIBS # sdl2
+	select BR2_PACKAGE_DEJAVU
+	select BR2_PACKAGE_DEJAVU_SANS
+	select BR2_PACKAGE_FONTCONFIG
+	select BR2_PACKAGE_LIBPNG
+	select BR2_PACKAGE_OPENGFX
+	select BR2_PACKAGE_SDL2
+	select BR2_PACKAGE_XZ
+	help
+	  OpenTTD is a transport simulation game based upon the popular
+	  game Transport Tycoon Deluxe, written by Chris Sawyer.
+
+	  https://www.openttd.org/
