@@ -1,0 +1,5 @@
+# From https://cdn.openttd.org/opengfx-releases/7.1/manifest.yaml
+sha256  928fcf34efd0719a3560cbab6821d71ce686b6315e8825360fba87a7a94d7846  opengfx-7.1-all.zip
+sha256  5322524ffd854cb65d1a4f156d84a3573c4156d08c3757aafd1b8fa3cda41f5a  opengfx-7.1-source.tar.xz
+# Locally calculated
+sha256  8177f97513213526df2cf6184d8ff986c675afb514d4e68a404010521b880643  license.txt
