@@ -40,10 +40,13 @@ Start `openttd` on the Linux target. Buildroot installs the executable in
 ## Build for the browser
 
 If your Buildroot checkout supports wasm32 with Emscripten, enable OpenTTD
-in your wasm32 configuration.
+in your wasm32 configuration or use the included preset in a separate output
+directory.
 
 ```sh
+br_wasm=/path/to/buildroot-with-emscripten
 web_out=/path/to/wasm-output
+make -C "$br_wasm" O="$web_out" BR2_EXTERNAL="$external" openttd_wasm32_defconfig
 ```
 
 If Fontconfig passed its patch step before you enabled OpenTTD in a
