@@ -1,0 +1,39 @@
+Subject: [PATCH] Export the runtime members used by the browser port
+
+The startup code uses Module to hold main until IndexedDB has restored
+the personal directory. The game also uses Module.HEAPU8 to fill its
+buffer from Web Crypto. Export these members together with cwrap on
+SDKs that expose only the requested runtime API. Stop startup if the
+restore fails so the game cannot overwrite an existing profile.
+
+Retain Browser for the separately built SDL2 library. Its Emscripten
+framebuffer calls Browser.createContext from inline JavaScript, which
+the Emscripten linker does not see as a dependency.
+OpenTTD's original SDK (3.1.57) pulled in Browser via the main loop.
+SDK 7.0.0 implements the main loop separately, so the framebuffer
+requires an explicit dependency at link time.
+
+Upstream: Pending
+---
+diff --git a/CMakeLists.txt b/CMakeLists.txt
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -367,5 +367,8 @@
+
+     # Export functions to Javascript.
+-    target_link_libraries(WASM::WASM INTERFACE "-s EXPORTED_FUNCTIONS='[\"_main\", \"_em_openttd_add_server\"]' -s EXPORTED_RUNTIME_METHODS='[\"cwrap\"]'")
++    target_link_libraries(WASM::WASM INTERFACE
++        "-sEXPORTED_FUNCTIONS=_main,_em_openttd_add_server"
++        "-sEXPORTED_RUNTIME_METHODS=cwrap,addRunDependency,removeRunDependency,HEAPU8,Browser"
++    )
+
+     # Preload all the files we generate during build.
+diff --git a/os/emscripten/pre.js b/os/emscripten/pre.js
+--- a/os/emscripten/pre.js
++++ b/os/emscripten/pre.js
+@@ -31,4 +31,5 @@
+     Module.addRunDependency('syncfs');
+     FS.syncfs(true, function (err) {
++        if (err) abort(err);
+         Module.removeRunDependency('syncfs');
+     });

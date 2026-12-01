@@ -1,0 +1,18 @@
+Subject: [PATCH] Allow Emscripten to find packaged libraries
+
+SDK ports are optional when the cross toolchain provides SDL2, libpng,
+zlib and liblzma. Let CMake discover them through its usual search path.
+
+Upstream: Pending
+---
+diff --git a/CMakeLists.txt b/CMakeLists.txt
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -19,5 +19,6 @@ if(NOT CMAKE_BUILD_TYPE)
+ endif()
+
+-if (EMSCRIPTEN)
++option(OPTION_USE_EMSCRIPTEN_PORTS "Find libraries through Emscripten ports" ON)
++if (EMSCRIPTEN AND OPTION_USE_EMSCRIPTEN_PORTS)
+     set(CMAKE_MODULE_PATH ${CMAKE_MODULE_PATH} "${CMAKE_SOURCE_DIR}/os/emscripten/cmake")
+ endif()

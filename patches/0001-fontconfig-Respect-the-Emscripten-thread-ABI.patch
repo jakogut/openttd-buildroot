@@ -1,0 +1,22 @@
+Subject: [PATCH] Respect the Emscripten thread ABI
+
+Meson's threads dependency adds -pthread even if the compiler is
+targeting a single-threaded browser. On Emscripten that switches to
+shared memory, making the library incompatible with the rest of the
+sysroot. Use pthreads when the toolchain has selected that ABI.
+
+Upstream: Pending
+---
+diff --git a/meson.build b/meson.build
+--- a/meson.build
++++ b/meson.build
+@@ -388,7 +388,8 @@ else
+   endif
+ endif
+
+-if host_machine.system() != 'windows'
++single_threaded_wasm = host_machine.system() == 'emscripten' and cc.get_define('__EMSCRIPTEN_PTHREADS__') == ''
++if host_machine.system() != 'windows' and not single_threaded_wasm
+   thread_dep = dependency('threads')
+   if thread_dep.found() and cc.has_header('pthread.h')
+     conf.set('HAVE_PTHREAD', 1)

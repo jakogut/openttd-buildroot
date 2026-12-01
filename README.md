@@ -36,3 +36,36 @@ run `make -C "$out" openttd`.
 
 Start `openttd` on the Linux target. Buildroot installs the executable in
 `/usr/bin` and the game data in `/usr/share/games/openttd`.
+
+## Build for the browser
+
+If your Buildroot checkout supports wasm32 with Emscripten, enable OpenTTD
+in your wasm32 configuration.
+
+```sh
+web_out=/path/to/wasm-output
+```
+
+If Fontconfig passed its patch step before you enabled OpenTTD in a
+single-threaded wasm output, run `make -C "$web_out" fontconfig-dirclean`
+before building. This lets Buildroot apply the Emscripten thread ABI patch
+even if the previous Fontconfig build failed at link time.
+
+```sh
+make -C "$web_out"
+python3 -m http.server 8000 --bind 127.0.0.1 --directory "$web_out/images/openttd"
+```
+
+Open `http://127.0.0.1:8000/openttd.html`. Keep the HTML, JavaScript,
+WebAssembly and data files together. The bundle includes the graphics and
+font for offline play. Saves persist in IndexedDB for the browser profile
+and origin, including the port number.
+
+Run `make -C "$web_out" openttd-rebuild` to repack updated assets. With
+per-package directories, run `make -C "$web_out" openttd-dirclean` first
+after reinstalling an asset package so the rebuild imports its files.
+
+To check asset updates in a built wasm output, run
+`"$external/tests/check-web-rebuild.sh" "$web_out"`. The check adds a
+temporary file under `etc/fonts`, then verifies that rebuilding picks up
+both its addition and its removal.

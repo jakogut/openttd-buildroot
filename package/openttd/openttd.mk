@@ -72,6 +72,31 @@ else
 OPENTTD_CONF_OPTS += -DCMAKE_DISABLE_FIND_PACKAGE_OpusFile=ON
 endif
 
+ifeq ($(BR2_TOOLCHAIN_EMSCRIPTEN),y)
+OPENTTD_INSTALL_TARGET = NO
+OPENTTD_INSTALL_IMAGES = YES
+OPENTTD_WEB_FLAGS = -sMINIFY_HTML=0 \
+	--preload-file $(TARGET_DIR)/usr/share/games/openttd/baseset/opengfx.tar@/baseset/opengfx.tar \
+	--preload-file $(TARGET_DIR)/etc/fonts@/etc/fonts \
+	--preload-file $(TARGET_DIR)/usr/share/fonts/dejavu/DejaVuSans.ttf@/usr/share/fonts/dejavu/DejaVuSans.ttf
+
+# Fontconfig's CMake finder omits its private dependencies when linking statically.
+OPENTTD_CONF_OPTS += \
+	-DOPTION_USE_EMSCRIPTEN_PORTS=OFF \
+	-DCMAKE_CXX_STANDARD_LIBRARIES="`$(PKG_CONFIG_HOST_BINARY) --libs fontconfig`" \
+	-DCMAKE_EXE_LINKER_FLAGS="$(TARGET_LDFLAGS) $(OPENTTD_WEB_FLAGS)"
+
+# Relink on rebuild so Emscripten repacks every --preload-file input.
+define OPENTTD_RELINK_WEB_BUNDLE
+	$(RM) $(OPENTTD_BUILDDIR)/openttd.html
+endef
+OPENTTD_PRE_BUILD_HOOKS += OPENTTD_RELINK_WEB_BUNDLE
+
+define OPENTTD_INSTALL_IMAGES_CMDS
+	$(INSTALL) -D -m 0644 -t $(BINARIES_DIR)/openttd \
+		$(addprefix $(OPENTTD_BUILDDIR)/openttd.,html js wasm data)
+endef
+else
 OPENTTD_CONF_OPTS += -DCMAKE_DISABLE_FIND_PACKAGE_unofficial-breakpad=ON
 
 ifeq ($(BR2_PACKAGE_LIBCURL),y)
@@ -86,6 +111,7 @@ OPENTTD_LICENSE += , MIT (Khronos OpenGL headers)
 OPENTTD_LICENSE_FILES += src/3rdparty/opengl/khrplatform.h
 else
 OPENTTD_CONF_OPTS += -DCMAKE_DISABLE_FIND_PACKAGE_OpenGL=ON
+endif
 endif
 
 $(eval $(cmake-package))
